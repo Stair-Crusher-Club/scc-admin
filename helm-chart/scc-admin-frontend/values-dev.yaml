@@ -3,6 +3,8 @@
 # Declare variables to be passed into your templates.
 
 deploySecret:
+  # true 면 helm 훅이 SOPS 를 풀어 Secret 을 만든다. 배포기 경로에서는 항상 false(infra/deployer/README.md, scc-server 레포)
+  enabled: false
   awsRoleArn: arn:aws:iam::291889421067:role/scc-deploy-secret-dev
 
 filesDir: files/dev

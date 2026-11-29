@@ -1,0 +1,11 @@
+# Claude Approvals 정책 — 배포 게이트의 AI 보안 리뷰. 이 파일은 루트에 있어야 전 파일을 덮는다.
+# 배포 보안 규칙 전체 지도와 변경 절차: infra/deployer/README.md (scc-server 레포)
+version: 1
+mode: observe
+rules:
+  - purpose: "배포 게이트: Claude Code Review 와 보안 분류기(security_review)가 모두 통과해야 초록이 된다. 그 밖(실패·결과 없음)은 빨강. 작성자 아닌 사람의 승인은 요구하지 않는다(작성자가 자리 1개를 채운다). 배포기는 이 체크가 success 인 PR 만 배포한다."
+    paths: ["**"]
+    verdict: { claude: blocks }
+    override:
+      - if: "claude/code_review = pass AND repo/security_review = pass"
+        verdict: { claude: comments, seats: 1 }

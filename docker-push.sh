@@ -1,4 +1,5 @@
 #!/bin/bash
+# 배포 보안 지도(CI 지문 artifact 계약): scc-server 레포 infra/deployer/README.md
 
 set -e
 
@@ -16,3 +17,11 @@ aws ecr-public get-login-password --region us-east-1 | docker login --username A
 
 docker buildx build --platform linux/amd64 -t public.ecr.aws/i6n1n6v2/scc-admin-frontend:$IMAGE_TAG --build-arg="NEXT_PUBLIC_DEPLOY_TYPE=$1" .
 docker push public.ecr.aws/i6n1n6v2/scc-admin-frontend:$IMAGE_TAG
+
+# CI 는 DIGEST_FILE 을 넘겨 지문을 artifact 로 남긴다 — 배포기는 태그가 아니라 이 지문으로 배포한다
+# (배포 보안 지도: scc-server 레포 infra/deployer/README.md)
+if [[ -n "${DIGEST_FILE:-}" ]]; then
+  DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' public.ecr.aws/i6n1n6v2/scc-admin-frontend:$IMAGE_TAG | cut -d@ -f2)
+  echo "$DIGEST" | grep -Eq '^sha256:[0-9a-f]{64}$'
+  mkdir -p "$(dirname "$DIGEST_FILE")" && echo "$DIGEST" > "$DIGEST_FILE"
+fi

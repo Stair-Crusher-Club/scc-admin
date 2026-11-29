@@ -1,11 +1,14 @@
+# 이미지 push + 지문(digest) artifact 업로드만 한다. 클러스터 접속·helm·main 쓰기는 없다 —
+# 배포는 클러스터 안 배포기가 이 artifact(이름 image-digest, 파일 digest)를 읽어 지문으로 한다.
+# 배포 보안 지도: scc-server 레포 infra/deployer/README.md
 name: dev-ci-cd
 on:
   push:
     branches:
       - main
-  workflow_dispatch: # for manual trigger
 
 permissions:
+  contents: read
   id-token: write
 
 jobs:
@@ -27,7 +30,16 @@ jobs:
           aws-region: ap-northeast-2
 
       - name: Build and Push Image
-        run: ./docker-push.sh dev
+        run: ./docker-push.sh dev ${{ github.sha }}
+        env:
+          DIGEST_FILE: ${{ runner.temp }}/image-digest/digest
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: image-digest
+          path: ${{ runner.temp }}/image-digest/digest
+          retention-days: 90
+          if-no-files-found: error
 
       - name: Notify CI failure to slack
         if: failure()
@@ -35,56 +47,3 @@ jobs:
           CURRENT_GITHUB_ACTION_RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           curl -X POST -H 'Content-type: application/json' --data "{\"text\":\"[DEV] Admin Frontend CI failed. (<$CURRENT_GITHUB_ACTION_RUN_URL|github action run url>)\"}" ${{ secrets.SLACK_URL_SCC_SERVER_CHANNEL }} -v
 
-  cd:
-    runs-on: ubuntu-latest
-    needs:
-      - ci
-
-    steps:
-      - uses: actions/checkout@v3
-
-      - name: Install kubeconfig
-        env:
-          SCC_K3S_KUBECONFIG: ${{ secrets.SCC_K3S_KUBECONFIG }}
-        run: |
-          mkdir -p ~/.kube && echo "$SCC_K3S_KUBECONFIG" > ~/.kube/config
-
-      - uses: azure/setup-helm@v1
-        with:
-          version: "3.8.2"
-        id: install-helm
-
-      - uses: azure/setup-kubectl@v3
-        with:
-          version: "v1.24.1"
-        id: install-kubectl
-
-      - name: Notify CD start to slack
-        run: |
-          curl -X POST -H 'Content-type: application/json' --data "{\"attachments\":[{\"color\":\"#46AE74\",\"title\":\"[DEV] scc-admin-frontend Deploy Started\", \"text\":\"version - latest\"}]}" ${{ secrets.SLACK_URL_SCC_SERVER_CHANNEL }} -v
-
-      - name: Upgrade scc-admin-frontend helm chart
-        working-directory: helm-chart/scc-admin-frontend
-        run: |
-          helm upgrade --install --namespace dev -f values-dev.yaml scc-admin-frontend ./
-
-      - name: Restart deploy/scc-admin-frontend # tag를 latest-rc로 고정해서 사용하기 때문에 helm upgrade --install만 해서는 새 버전의 이미지가 배포되지 않는다. 따라서 강제로 rollout을 해준다.
-        run: |
-          kubectl rollout restart deploy/scc-admin-frontend -n dev
-
-      - name: Wait for scc-admin-frontend rollout
-        timeout-minutes: 10
-        run: |
-          kubectl rollout status deployment scc-admin-frontend -n dev
-
-      - name: Notify CD failure to slack
-        if: failure()
-        run: |
-          CURRENT_GITHUB_ACTION_RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          curl -X POST -H 'Content-type: application/json' --data "{\"attachments\":[{\"color\":\"#FF0000\",\"title\":\"[DEV] scc-admin-frontend Deployment Failed (<$CURRENT_GITHUB_ACTION_RUN_URL|github action run url>)\"}]}" ${{ secrets.SLACK_URL_SCC_SERVER_CHANNEL }} -v
-
-      - name: Notify CD success to slack
-        if: success()
-        run: |
-          CURRENT_GITHUB_ACTION_RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          curl -X POST -H 'Content-type: application/json' --data "{\"attachments\":[{\"color\":\"#0000FF\",\"title\":\"[DEV] scc-admin-frontend Deploy Success\"}]}" ${{ secrets.SLACK_URL_SCC_SERVER_CHANNEL }} -v

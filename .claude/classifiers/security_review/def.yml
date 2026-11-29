@@ -1,0 +1,8 @@
+# 배포 게이트용 보안 분류기. 폴더 위치(.claude/classifiers/<이름>/)는 Claude Approvals 가 고정한다.
+# 배포 보안 규칙 전체 지도와 변경 절차: infra/deployer/README.md (scc-server 레포)
+version: 1
+description: "Security gate: does this change expose secrets, alter CI or build, widen privileges, send data out, or weaken auth?"
+model: opus
+tools: [findings]
+outputs:
+  result: { type: criteria, values: [pass, fail] }
