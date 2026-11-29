@@ -40,5 +40,6 @@ NEXT_PUBLIC_DEPLOY_TYPE=live pnpm dev
 
 ### 배포
 
-- DEV - `main` 브랜치에 커밋될 때마다 자동으로 배포됩니다.
-- PROD - semantic versioning 을 따르는 이름의 태그가 push 되면 배포가 시작됩니다.
+- DEV - `main` 브랜치에 커밋되면 CI 가 이미지를 push 하고 지문(digest)을 artifact 로 남기고, 클러스터 안 배포기가 그 지문으로 배포합니다.
+- PROD - semantic versioning 태그를 push 하면 CI 가 그 버전 이미지를 만들고, `helm-chart/scc-admin-frontend/values-prod.yaml` 의 `image.tag` 를 바꾸는 PR 이 머지되면 배포기가 배포합니다.
+- 자세한 흐름·보류 규칙: scc-server 레포 `infra/deployer/README.md`
