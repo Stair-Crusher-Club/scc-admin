@@ -1,3 +1,4 @@
+# PR CI: 비밀 0·AWS 0. 배포 보안 지도: scc-server 레포 infra/deployer/README.md
 name: pr-ci
 on:
   pull_request:
@@ -5,6 +6,10 @@ on:
       - open
       - synchronize
   workflow_dispatch: # for manual trigger
+
+# PR CI 는 비밀 0·AWS 0 — 읽기 권한만 (배포 보안 지도: scc-server 레포 infra/deployer/README.md)
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}

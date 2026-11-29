@@ -1,3 +1,4 @@
+# 배포기가 image.digest 로 배포한다. 배포 보안 지도: scc-server 레포 infra/deployer/README.md
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -31,7 +32,8 @@ spec:
         - name: {{ .Chart.Name }}
           securityContext:
             {{- toYaml .Values.securityContext | nindent 12 }}
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+          # image.digest 는 배포기가 CI 지문 artifact 에서 읽어 넘긴다 — 배포 보안 규칙 전체 지도: infra/deployer/README.md (scc-server 레포)
+          image: "{{ .Values.image.repository }}{{ if .Values.image.digest }}@{{ .Values.image.digest }}{{ else }}:{{ .Values.image.tag | default .Chart.AppVersion }}{{ end }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           envFrom:
             - secretRef:
