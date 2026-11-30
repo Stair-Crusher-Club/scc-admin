@@ -1809,6 +1809,24 @@ export interface AdminCreatePlaceListRequestDto {
      */
     'themes'?: Array<AdminUserInterestedThemeDto>;
     /**
+     * 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+     * @type {string}
+     * @memberof AdminCreatePlaceListRequestDto
+     */
+    'coverImageUrl'?: string | null;
+    /**
+     * 이 리스트가 속한 챌린지 ID
+     * @type {string}
+     * @memberof AdminCreatePlaceListRequestDto
+     */
+    'challengeId'?: string | null;
+    /**
+     * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
+     * @type {Array<string>}
+     * @memberof AdminCreatePlaceListRequestDto
+     */
+    'districtFilters'?: Array<string>;
+    /**
      * 
      * @type {AdminPlaceListAccessControlDto}
      * @memberof AdminCreatePlaceListRequestDto
@@ -2792,6 +2810,24 @@ export interface AdminPlaceListDetailDto {
      * @memberof AdminPlaceListDetailDto
      */
     'themes': Array<AdminUserInterestedThemeDto>;
+    /**
+     * 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+     * @type {string}
+     * @memberof AdminPlaceListDetailDto
+     */
+    'coverImageUrl'?: string | null;
+    /**
+     * 이 리스트가 속한 챌린지 ID
+     * @type {string}
+     * @memberof AdminPlaceListDetailDto
+     */
+    'challengeId'?: string | null;
+    /**
+     * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
+     * @type {Array<string>}
+     * @memberof AdminPlaceListDetailDto
+     */
+    'districtFilters': Array<string>;
     /**
      * 
      * @type {AdminPlaceListAccessControlDto}
@@ -4114,6 +4150,24 @@ export interface AdminUpdatePlaceListRequestDto {
      * @memberof AdminUpdatePlaceListRequestDto
      */
     'themes'?: Array<AdminUserInterestedThemeDto>;
+    /**
+     * 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+     * @type {string}
+     * @memberof AdminUpdatePlaceListRequestDto
+     */
+    'coverImageUrl'?: string | null;
+    /**
+     * 이 리스트가 속한 챌린지 ID
+     * @type {string}
+     * @memberof AdminUpdatePlaceListRequestDto
+     */
+    'challengeId'?: string | null;
+    /**
+     * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
+     * @type {Array<string>}
+     * @memberof AdminUpdatePlaceListRequestDto
+     */
+    'districtFilters'?: Array<string>;
     /**
      * 
      * @type {AdminPlaceListAccessControlDto}

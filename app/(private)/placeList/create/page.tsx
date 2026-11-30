@@ -39,6 +39,9 @@ export default function PlaceListCreatePage() {
   const [accessControl, setAccessControl] = useState<AdminPlaceListAccessControlDto>(
     AdminPlaceListAccessControlDto.Public,
   )
+  const [coverImageUrls, setCoverImageUrls] = useState<string[]>([])
+  const [challengeId, setChallengeId] = useState("")
+  const [districtFiltersText, setDistrictFiltersText] = useState("")
   const [places, setPlaces] = useState<AdminSearchedPlaceDto[]>([])
 
   const toggleTheme = (theme: AdminUserInterestedThemeDto) => {
@@ -68,6 +71,9 @@ export default function PlaceListCreatePage() {
         iconColor: iconColor || null,
         accessControl,
         placeIds: places.map((p) => p.placeId),
+        coverImageUrl: coverImageUrls[0] ?? null,
+        challengeId: challengeId.trim() || null,
+        districtFilters: districtFiltersText.split(",").map((d) => d.trim()).filter(Boolean),
       })
       toast.success("리스트가 생성되었습니다.")
       router.push("/placeList")
@@ -243,6 +249,49 @@ export default function PlaceListCreatePage() {
               </Select>
             </div>
 
+            <div className="space-y-3 rounded-md border p-4">
+              <div>
+                <h4 className="text-sm font-semibold">챌린지 정복 완료</h4>
+                <p className="text-xs text-muted-foreground">
+                  챌린지 정복 완료 화면의 권역 카드로 쓰이는 리스트에만 입력합니다.
+                </p>
+              </div>
+
+              <ImageUploader
+                value={coverImageUrls}
+                onChange={setCoverImageUrls}
+                purposeType={AdminImageUploadPurposeTypeDTO.Banner}
+                maxImages={1}
+                label="통이미지"
+              />
+              {coverImageUrls[0] && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={coverImageUrls[0]} alt="통이미지 미리보기" className="w-80 h-auto border rounded-md" />
+              )}
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">연결 챌린지 ID</label>
+                <input
+                  value={challengeId}
+                  onChange={(e) => setChallengeId(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-md font-mono text-sm"
+                  placeholder="미연결"
+                />
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">지도 자치구 필터</label>
+                <input
+                  value={districtFiltersText}
+                  onChange={(e) => setDistrictFiltersText(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-md"
+                  placeholder="예: 종로구, 중구, 용산구"
+                />
+                <p className="text-xs text-muted-foreground">
+                  쉼표로 구분합니다. 비우면 지도뷰에 지역 필터가 나오지 않습니다.
+                </p>
+              </div>
+            </div>
           </CardContent>
         </Card>
 
