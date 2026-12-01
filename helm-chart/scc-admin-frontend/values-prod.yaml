@@ -14,7 +14,7 @@ image:
   repository: public.ecr.aws/i6n1n6v2/scc-admin-frontend
   pullPolicy: Always
   # Overrides the image tag whose default is the chart appVersion.
-  tag: "v1.16.14"
+  tag: "v1.16.15"
 imagePullSecrets: []
 nameOverride: ""
 fullnameOverride: ""
