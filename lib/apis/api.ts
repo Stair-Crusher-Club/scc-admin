@@ -7,7 +7,6 @@ import {
   AdminChallengeWelcomePopupDto,
   AdminCreateSearchPlacePresetRequestDTO,
   AdminEntranceDoorType,
-  AdminImageUploadPurposeTypeDTO,
   AdminSearchAccessibilityInspectionResultsDTO,
   AdminSendPushNotificationRequestDTO,
   AdminStairHeightLevel,
@@ -388,30 +387,6 @@ export function updateBuildingAccessibility({
 
 export function crawlChunk({ boundary }: { boundary: LocationDTO[] }) {
   return api.default.startPlaceCrawling({ boundaryVertices: boundary })
-}
-
-export function getImageUploadUrls({
-  purposeType,
-  count,
-  filenameExtension,
-}: {
-  purposeType: AdminImageUploadPurposeTypeDTO
-  count: number
-  filenameExtension: string
-}): Promise<GetImageUploadUrlsResult> {
-  return api.default
-    .adminCreateImageUploadUrls({
-      purposeType,
-      count,
-      filenameExtension,
-    })
-    .then((res) => res.data)
-}
-export interface GetImageUploadUrlsResult {
-  urls: ImageUploadUrl[]
-}
-export interface ImageUploadUrl {
-  url: string
 }
 
 export interface ImageDto {

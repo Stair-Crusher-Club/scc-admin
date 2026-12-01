@@ -1816,6 +1816,19 @@ export interface AdminCreateImageUploadUrlsResponseDTO {
     'urls': Array<AdminImageUploadUrlDTO>;
 }
 /**
+ * 
+ * @export
+ * @interface AdminCreateImageUploadUrlsV2ResponseDTO
+ */
+export interface AdminCreateImageUploadUrlsV2ResponseDTO {
+    /**
+     * 
+     * @type {Array<AdminImageUploadFormDTO>}
+     * @memberof AdminCreateImageUploadUrlsV2ResponseDTO
+     */
+    'forms': Array<AdminImageUploadFormDTO>;
+}
+/**
  * 장소 카테고리 캐시 생성 요청
  * @export
  * @interface AdminCreatePlaceCategoryCacheRequestDto
@@ -2233,6 +2246,37 @@ export interface AdminImageDTO {
      * @memberof AdminImageDTO
      */
     'thumbnailUrl'?: string;
+}
+/**
+ * S3 presigned POST 폼.
+ * @export
+ * @interface AdminImageUploadFormDTO
+ */
+export interface AdminImageUploadFormDTO {
+    /**
+     * 폼을 POST 할 주소(버킷 엔드포인트).
+     * @type {string}
+     * @memberof AdminImageUploadFormDTO
+     */
+    'url': string;
+    /**
+     * multipart 폼 필드. 전부 넣고 파일 필드(`file`)를 마지막에 둔다.
+     * @type {{ [key: string]: string; }}
+     * @memberof AdminImageUploadFormDTO
+     */
+    'fields': { [key: string]: string; };
+    /**
+     * 업로드가 끝나면 이미지가 위치할 URL.
+     * @type {string}
+     * @memberof AdminImageUploadFormDTO
+     */
+    'imageUrl': string;
+    /**
+     * 
+     * @type {EpochMillisTimestamp}
+     * @memberof AdminImageUploadFormDTO
+     */
+    'expireAt': EpochMillisTimestamp;
 }
 /**
  * 
@@ -9385,6 +9429,46 @@ export const DefaultApiAxiosParamCreator = function (configuration?: Configurati
             };
         },
         /**
+         * 
+         * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+         * @param {AdminCreateImageUploadUrlsRequestDTO} adminCreateImageUploadUrlsRequestDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminCreateImageUploadUrlsV2: async (adminCreateImageUploadUrlsRequestDTO: AdminCreateImageUploadUrlsRequestDTO, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'adminCreateImageUploadUrlsRequestDTO' is not null or undefined
+            assertParamExists('adminCreateImageUploadUrlsV2', 'adminCreateImageUploadUrlsRequestDTO', adminCreateImageUploadUrlsRequestDTO)
+            const localVarPath = `/image-upload-urls-v2`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Admin required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(adminCreateImageUploadUrlsRequestDTO, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 푸시 알림 스케쥴을 커서링 방식으로 조회한다.
          * @summary 커서링 방식의 푸시 알림 조회.
          * @param {string} [cursor] 
@@ -10514,6 +10598,17 @@ export const DefaultApiFp = function(configuration?: Configuration) {
             return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
         },
         /**
+         * 
+         * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+         * @param {AdminCreateImageUploadUrlsRequestDTO} adminCreateImageUploadUrlsRequestDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async adminCreateImageUploadUrlsV2(adminCreateImageUploadUrlsRequestDTO: AdminCreateImageUploadUrlsRequestDTO, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<AdminCreateImageUploadUrlsV2ResponseDTO>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.adminCreateImageUploadUrlsV2(adminCreateImageUploadUrlsRequestDTO, options);
+            return createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration);
+        },
+        /**
          * 푸시 알림 스케쥴을 커서링 방식으로 조회한다.
          * @summary 커서링 방식의 푸시 알림 조회.
          * @param {string} [cursor] 
@@ -10880,6 +10975,16 @@ export const DefaultApiFactory = function (configuration?: Configuration, basePa
             return localVarFp.adminCreateImageUploadUrls(adminCreateImageUploadUrlsRequestDTO, options).then((request) => request(axios, basePath));
         },
         /**
+         * 
+         * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+         * @param {AdminCreateImageUploadUrlsRequestDTO} adminCreateImageUploadUrlsRequestDTO 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        adminCreateImageUploadUrlsV2(adminCreateImageUploadUrlsRequestDTO: AdminCreateImageUploadUrlsRequestDTO, options?: any): AxiosPromise<AdminCreateImageUploadUrlsV2ResponseDTO> {
+            return localVarFp.adminCreateImageUploadUrlsV2(adminCreateImageUploadUrlsRequestDTO, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 푸시 알림 스케쥴을 커서링 방식으로 조회한다.
          * @summary 커서링 방식의 푸시 알림 조회.
          * @param {string} [cursor] 
@@ -11229,6 +11334,18 @@ export class DefaultApi extends BaseAPI {
      */
     public adminCreateImageUploadUrls(adminCreateImageUploadUrlsRequestDTO: AdminCreateImageUploadUrlsRequestDTO, options?: AxiosRequestConfig) {
         return DefaultApiFp(this.configuration).adminCreateImageUploadUrls(adminCreateImageUploadUrlsRequestDTO, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 이미지 업로드용 presigned POST 폼을 받아 온다. S3 가 크기(1B~30MB)·Content-Type(image/jpeg, image/png)·key 를 강제한다. 클라이언트는 `fields` 를 모두 multipart 폼 필드로 넣고 파일(`file`)을 마지막 필드로 `url` 에 POST 한다.
+     * @param {AdminCreateImageUploadUrlsRequestDTO} adminCreateImageUploadUrlsRequestDTO 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof DefaultApi
+     */
+    public adminCreateImageUploadUrlsV2(adminCreateImageUploadUrlsRequestDTO: AdminCreateImageUploadUrlsRequestDTO, options?: AxiosRequestConfig) {
+        return DefaultApiFp(this.configuration).adminCreateImageUploadUrlsV2(adminCreateImageUploadUrlsRequestDTO, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -2,11 +2,9 @@
 
 import { FileInput } from "@reactleaf/input"
 import { Autocomplete, Combobox, DateInput, NumberInput, TextInput } from "@reactleaf/input/hookform"
-import axios from "axios"
 import { ChangeEventHandler, useEffect, useRef, useState } from "react"
 import { FormProvider, UseFormReturn, useWatch } from "react-hook-form"
 
-import { getImageUploadUrls } from "@/lib/apis/api"
 import { useConquerTargetPlaceLists } from "@/lib/apis/conquerTargetPlaceList"
 import { uploadImage } from "@/lib/imageUpload"
 import {
@@ -445,25 +443,7 @@ export default function ChallengeForm({ form, id, isEditMode, onSubmit }: Props)
     const selectedFile = e!.target.files[0]
 
     if (selectedFile) {
-      getImageUploadUrls({
-        purposeType: "CRUSHER_LABEL",
-        count: 1,
-        filenameExtension: selectedFile.name.split(".").pop()!,
-      }).then(async (result) => {
-        const uploadUrl = result.urls[0].url
-        await axios.put(uploadUrl, selectedFile, {
-          headers: {
-            "Content-Type": selectedFile.type,
-            "x-amz-acl": "public-read",
-          },
-          withCredentials: false,
-        })
-        const removeQueryParamFromUrl = (url: string) => {
-          const urlObj = new URL(url)
-          urlObj.search = ""
-          return urlObj.toString()
-        }
-        const uploadedImageUrl = removeQueryParamFromUrl(uploadUrl)
+      uploadImage({ file: selectedFile, purposeType: "CRUSHER_LABEL" }).then(async (uploadedImageUrl) => {
         setImageUrl(uploadedImageUrl)
         form.setValue("imageUrl", uploadedImageUrl)
 
@@ -481,25 +461,7 @@ export default function ChallengeForm({ form, id, isEditMode, onSubmit }: Props)
     const selectedFile = e!.target.files[0]
 
     if (selectedFile) {
-      getImageUploadUrls({
-        purposeType: "CRUSHER_LABEL",
-        count: 1,
-        filenameExtension: selectedFile.name.split(".").pop()!,
-      }).then(async (result) => {
-        const uploadUrl = result.urls[0].url
-        await axios.put(uploadUrl, selectedFile, {
-          headers: {
-            "Content-Type": selectedFile.type,
-            "x-amz-acl": "public-read",
-          },
-          withCredentials: false,
-        })
-        const removeQueryParamFromUrl = (url: string) => {
-          const urlObj = new URL(url)
-          urlObj.search = ""
-          return urlObj.toString()
-        }
-        const uploadedImageUrl = removeQueryParamFromUrl(uploadUrl)
+      uploadImage({ file: selectedFile, purposeType: "CRUSHER_LABEL" }).then(async (uploadedImageUrl) => {
         setLastMonthRankImageUrl(uploadedImageUrl)
         form.setValue("lastMonthRankImageUrl", uploadedImageUrl)
       })
