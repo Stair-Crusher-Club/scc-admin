@@ -3,8 +3,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 import { useCallback, useRef, useState } from "react"
 
-import { storage } from "@/lib/storage"
-
 interface NotionDatabaseProps {
   databaseId: string
   title: string
@@ -170,12 +168,7 @@ export function NotionDatabase({ databaseId, title }: NotionDatabaseProps) {
         // 3. Write to Notion (no refetch — optimistic update is sufficient)
         const res = await fetch(`/notion/pages/${pageId}`, {
           method: "PATCH",
-          headers: {
-            "Content-Type": "application/json",
-            ...(storage.get("token")
-              ? { Authorization: `Bearer ${storage.get("token")}` }
-              : {}),
-          },
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             properties: {
               [propertyName]: { checkbox: newValue },

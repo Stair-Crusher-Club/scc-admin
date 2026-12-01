@@ -1,14 +1,10 @@
 import { markDirty, updateCachedRows } from "@/lib/notion-cache"
 import notion from "@/lib/notion"
-import { requireAdmin } from "@/lib/notion-auth"
 
 export async function PATCH(
   request: Request,
   { params }: { params: { pageId: string } },
 ) {
-  const auth = await requireAdmin(request)
-  if (auth instanceof Response) return auth
-
   const { pageId } = params
 
   try {
