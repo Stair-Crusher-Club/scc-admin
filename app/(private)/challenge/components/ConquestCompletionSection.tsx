@@ -32,32 +32,28 @@ interface Props {
   disabled: boolean
 }
 
-/** 챌린지 정복 완료 화면(권역 카드) 데이터. 배너·참여자·카드가 모두 비면 저장 시 null 로 보낸다. */
+/** 챌린지 정복 완료 화면(권역 카드) 데이터. 홈 카드·배너·참여자·카드가 모두 비면 저장 시 null 로 보낸다. */
 export default function ConquestCompletionSection({ form, disabled }: Props) {
   const { fields, append, remove, move } = useFieldArray({ control: form.control, name: "conquestCompletion.cards" })
-  const bannerImageUrl = form.watch("conquestCompletion.bannerImageUrl")
 
   return (
     <section className={css({ width: "50rem", marginTop: "24px", padding: "16px", border: "1px solid #e5e7eb", borderRadius: "8px" })}>
       <h3 className={css({ fontSize: "16px", fontWeight: "600", marginBottom: "12px" })}>정복 완료 화면</h3>
 
-      {/* ponytail: ImageUploader 는 업로드 중에만 disabled 를 받는다 — 수정 모드가 아니면 아예 숨기고 미리보기만 보인다. */}
-      {!disabled && (
-        <ImageUploader
-          value={bannerImageUrl ? [bannerImageUrl] : []}
-          onChange={(urls) => form.setValue("conquestCompletion.bannerImageUrl", urls[0] ?? null, { shouldDirty: true })}
-          purposeType={AdminImageUploadPurposeTypeDTO.Banner}
-          maxImages={1}
-          label="배너 이미지"
-        />
-      )}
-      {bannerImageUrl && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={bannerImageUrl} alt="배너 이미지 미리보기" className={css({ width: "20rem", height: "auto", marginTop: "8px", border: "1px solid #e5e7eb", borderRadius: "6px" })} />
-      )}
-      <div className={css({ fontSize: "12px", color: "#6b7280", marginTop: "4px", marginBottom: "16px" })}>
-        참여자 수가 들어간 배너 통이미지. 누르면 정복자 닉네임 목록이 뜹니다. 비우면 배너가 나오지 않습니다.
-      </div>
+      <ImageField
+        form={form}
+        name="conquestCompletion.homeCardImageUrl"
+        label="홈 카드 이미지"
+        hint="정복 완료 후 홈에 보이는 카드 통이미지(350x110 비율). 비우면 기본 텍스트 카드가 나옵니다."
+        disabled={disabled}
+      />
+      <ImageField
+        form={form}
+        name="conquestCompletion.bannerImageUrl"
+        label="배너 이미지"
+        hint="참여자 수가 들어간 배너 통이미지. 누르면 정복자 닉네임 목록이 뜹니다. 비우면 배너가 나오지 않습니다."
+        disabled={disabled}
+      />
 
       <label htmlFor="conquestParticipantUserIds" className={labelStyle}>
         참여자 userId 목록
@@ -120,5 +116,44 @@ export default function ConquestCompletionSection({ form, disabled }: Props) {
         + 카드 추가
       </button>
     </section>
+  )
+}
+
+function ImageField({
+  form,
+  name,
+  label,
+  hint,
+  disabled,
+}: Props & {
+  name: "conquestCompletion.homeCardImageUrl" | "conquestCompletion.bannerImageUrl"
+  label: string
+  hint: string
+}) {
+  const url = form.watch(name)
+  return (
+    <div className={css({ marginBottom: "16px" })}>
+      {/* ponytail: ImageUploader 는 업로드 중에만 disabled 를 받는다 — 수정 모드가 아니면 아예 숨기고 미리보기만 보인다. */}
+      {disabled ? (
+        <span className={labelStyle}>{label}</span>
+      ) : (
+        <ImageUploader
+          value={url ? [url] : []}
+          onChange={(urls) => form.setValue(name, urls[0] ?? null, { shouldDirty: true })}
+          purposeType={AdminImageUploadPurposeTypeDTO.Banner}
+          maxImages={1}
+          label={label}
+        />
+      )}
+      {url && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={url}
+          alt={`${label} 미리보기`}
+          className={css({ width: "20rem", height: "auto", marginTop: "8px", border: "1px solid #e5e7eb", borderRadius: "6px" })}
+        />
+      )}
+      <div className={css({ fontSize: "12px", color: "#6b7280", marginTop: "4px" })}>{hint}</div>
+    </div>
   )
 }

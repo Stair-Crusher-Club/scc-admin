@@ -41,7 +41,6 @@ export default function PlaceListCreatePage() {
     AdminPlaceListAccessControlDto.Public,
   )
   const [coverImageUrls, setCoverImageUrls] = useState<string[]>([])
-  const [conquerorsKeyword, setConquerorsKeyword] = useState("")
   const [conquerorUserIdsText, setConquerorUserIdsText] = useState("")
   const [districtFiltersText, setDistrictFiltersText] = useState("")
   const [places, setPlaces] = useState<AdminSearchedPlaceDto[]>([])
@@ -63,14 +62,9 @@ export default function PlaceListCreatePage() {
       : null
 
     const conquerorsUserIds = conquerorUserIdsText.split(/[,\n]/).map((u) => u.trim()).filter(Boolean)
-    if (!conquerorsKeyword.trim() && conquerorsUserIds.length > 0) {
-      toast.error("함께 정복한 사람들의 브랜드명을 입력해주세요.")
-      return
-    }
-    // 둘 다 비면 「함께 정복한 사람들」 박스를 숨기도록 null 로 보낸다.
-    const conquerors: AdminPlaceListConquerorsDto | null = conquerorsKeyword.trim()
-      ? { targetKeyword: conquerorsKeyword.trim(), userIds: conquerorsUserIds }
-      : null
+    // 비면 「함께 정복한 사람들」 박스를 숨기도록 null 로 보낸다.
+    const conquerors: AdminPlaceListConquerorsDto | null =
+      conquerorsUserIds.length > 0 ? { userIds: conquerorsUserIds } : null
 
     try {
       await createPlaceList({
@@ -284,12 +278,6 @@ export default function PlaceListCreatePage() {
 
               <div className="space-y-2">
                 <label className="text-sm font-medium">함께 정복한 사람들</label>
-                <input
-                  value={conquerorsKeyword}
-                  onChange={(e) => setConquerorsKeyword(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md"
-                  placeholder="브랜드명 (예: 올리브영)"
-                />
                 <textarea
                   value={conquerorUserIdsText}
                   onChange={(e) => setConquerorUserIdsText(e.target.value)}
@@ -298,7 +286,7 @@ export default function PlaceListCreatePage() {
                   placeholder="userId 목록 (쉼표 또는 줄바꿈 구분)"
                 />
                 <p className="text-xs text-muted-foreground">
-                  안내문 「{"{브랜드명}"} 정복하기에 참여한 모든 크루의 닉네임이에요.」와 닉네임 목록으로 보입니다. 둘 다 비우면 나오지 않습니다.
+                  닉네임 목록으로 보입니다. 비우면 나오지 않습니다.
                 </p>
               </div>
 

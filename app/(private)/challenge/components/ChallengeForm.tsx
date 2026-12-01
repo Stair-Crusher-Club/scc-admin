@@ -70,6 +70,7 @@ export interface ChallengeFormValues {
   }
   // 정복 완료 화면(권역 카드). 수정 화면의 ConquestCompletionSection 에서만 편집한다.
   conquestCompletion: {
+    homeCardImageUrl: string | null
     bannerImageUrl: string | null
     participantUserIdsText: string
     cards: AdminChallengeConquestCardDto[]
@@ -111,7 +112,7 @@ export const defaultValues: Partial<ChallengeFormValues> = {
   lastMonthRankImageUrl: null,
   modalImageUrl: null,
   welcomePopup: { imageUrl: null, description: null },
-  conquestCompletion: { bannerImageUrl: null, participantUserIdsText: "", cards: [] },
+  conquestCompletion: { homeCardImageUrl: null, bannerImageUrl: null, participantUserIdsText: "", cards: [] },
 }
 
 interface Props {

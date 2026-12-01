@@ -52,6 +52,7 @@ export default function ChallengeDetail() {
 
   function toConquestCompletionFormValues(c: AdminChallengeDTO): ChallengeFormValues["conquestCompletion"] {
     return {
+      homeCardImageUrl: c.conquestCompletion?.homeCardImageUrl ?? null,
       bannerImageUrl: c.conquestCompletion?.bannerImageUrl ?? null,
       participantUserIdsText: c.conquestCompletion?.participantUserIds.join("\n") ?? "",
       cards: c.conquestCompletion?.cards ?? [],
@@ -138,14 +139,15 @@ export default function ChallengeDetail() {
       alert("정복 완료 화면 카드의 저장리스트 ID와 제목을 입력해주세요.")
       return
     }
+    const homeCardImageUrl = values.conquestCompletion.homeCardImageUrl || null
     const bannerImageUrl = values.conquestCompletion.bannerImageUrl || null
     const participantUserIds = values.conquestCompletion.participantUserIdsText
       .split(/[,\n]/)
       .map((u) => u.trim())
       .filter(Boolean)
     const conquestCompletion: AdminChallengeConquestCompletionDto | null =
-      bannerImageUrl || participantUserIds.length > 0 || values.conquestCompletion.cards.length > 0
-        ? { bannerImageUrl, participantUserIds, cards: values.conquestCompletion.cards }
+      homeCardImageUrl || bannerImageUrl || participantUserIds.length > 0 || values.conquestCompletion.cards.length > 0
+        ? { homeCardImageUrl, bannerImageUrl, participantUserIds, cards: values.conquestCompletion.cards }
         : null
 
     const payload: AdminUpdateChallengeRequestDTO = {

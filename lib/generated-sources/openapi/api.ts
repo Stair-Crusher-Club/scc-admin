@@ -921,6 +921,12 @@ export interface AdminChallengeConquestCardDto {
  */
 export interface AdminChallengeConquestCompletionDto {
     /**
+     * 정복 완료 상태의 홈 카드 통이미지 URL. 없으면 앱이 기존 텍스트 카드를 보여준다.
+     * @type {string}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'homeCardImageUrl'?: string | null;
+    /**
      * 권역 카드 화면 상단 배너 통이미지 URL. 없으면 배너 영역을 숨긴다.
      * @type {string}
      * @memberof AdminChallengeConquestCompletionDto
@@ -2830,12 +2836,6 @@ export type AdminPlaceListAccessControlDto = typeof AdminPlaceListAccessControlD
  * @interface AdminPlaceListConquerorsDto
  */
 export interface AdminPlaceListConquerorsDto {
-    /**
-     * 안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)
-     * @type {string}
-     * @memberof AdminPlaceListConquerorsDto
-     */
-    'targetKeyword': string;
     /**
      * 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
      * @type {Array<string>}
