@@ -2,17 +2,17 @@
 
 import { FileInput } from "@reactleaf/input"
 import { DateInput, NumberInput, TextInput } from "@reactleaf/input/hookform"
-import axios from "axios"
 import { format } from "date-fns"
 import { ChangeEventHandler, useState } from "react"
 import { useRouter } from "next/navigation"
 import { FormProvider, useForm } from "react-hook-form"
 import { toast } from "react-toastify"
 
+import { uploadImage } from "@/lib/imageUpload"
+
 import { Contents } from "@/components/layout"
 import RemoteImage from "@/components/RemoteImage"
 import { Button } from "@/components/ui/button"
-import { getImageUploadUrls } from "@/lib/apis/api"
 import { css } from "@/styles/css"
 import { Flex } from "@/styles/jsx"
 
@@ -50,27 +50,7 @@ export default function CreateRecommendedContent() {
     const selectedFile = e!.target.files[0]
 
     if (selectedFile) {
-      getImageUploadUrls({
-        purposeType: "RECOMMENDED_CONTENT",
-        count: 1,
-        filenameExtension: selectedFile.name.split(".").pop()!,
-      }).then(async (result) => {
-        const uploadUrl = result.urls[0].url
-        await axios.put(uploadUrl, selectedFile, {
-          headers: {
-            "Content-Type": selectedFile.type,
-            "x-amz-acl": "public-read",
-          },
-          withCredentials: false,
-        })
-
-        const removeQueryParamFromUrl = (url: string) => {
-          const urlObj = new URL(url)
-          urlObj.search = ""
-          return urlObj.toString()
-        }
-
-        const uploadedImageUrl = removeQueryParamFromUrl(uploadUrl)
+      uploadImage({ file: selectedFile, purposeType: "RECOMMENDED_CONTENT" }).then(async (uploadedImageUrl) => {
         setImageUrl(uploadedImageUrl)
         form.setValue("imageUrl", uploadedImageUrl)
       })
