@@ -1,17 +1,12 @@
+import { getAdminApiBaseUrl, requireAdmin } from "@/lib/notion-auth"
+
 export const dynamic = "force-dynamic"
 export const fetchCache = "force-no-store"
 
-function getAdminApiBaseUrl(): string {
-  if (process.env.NEXT_PUBLIC_DEPLOY_TYPE === "live") {
-    return "https://api.staircrusher.club/admin"
-  }
-  if (process.env.NEXT_PUBLIC_DEPLOY_TYPE === "local") {
-    return "http://localhost:8082/admin"
-  }
-  return "https://api.dev.staircrusher.club/admin"
-}
-
 export async function POST(request: Request) {
+  const auth = await requireAdmin(request)
+  if (auth instanceof Response) return auth
+
   try {
     const { url } = await request.json()
     if (!url || typeof url !== "string") {
@@ -21,7 +16,10 @@ export async function POST(request: Request) {
     const baseUrl = getAdminApiBaseUrl()
     const res = await fetch(`${baseUrl}/shortenUrl`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: auth.authorization,
+      },
       body: JSON.stringify({ url }),
     })
 
