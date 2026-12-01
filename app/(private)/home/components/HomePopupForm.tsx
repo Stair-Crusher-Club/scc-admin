@@ -2,11 +2,10 @@
 
 import { FileInput } from "@reactleaf/input"
 import { DateInput, NumberInput, TextInput } from "@reactleaf/input/hookform"
-import axios from "axios"
 import { ChangeEventHandler, useState } from "react"
 import { FormProvider, UseFormReturn } from "react-hook-form"
 
-import { getImageUploadUrls } from "@/lib/apis/api"
+import { uploadImage } from "@/lib/imageUpload"
 
 import RemoteImage from "@/components/RemoteImage"
 import { css } from "@/styles/css"
@@ -44,27 +43,7 @@ export default function HomePopupForm({ form, id, disabled, onSubmit }: Props) {
     const selectedFile = e!.target.files[0]
 
     if (selectedFile) {
-      getImageUploadUrls({
-        purposeType: "HOME_POPUP",
-        count: 1,
-        filenameExtension: selectedFile.name.split(".").pop()!,
-      }).then(async (result) => {
-        const uploadUrl = result.urls[0].url
-        await axios.put(uploadUrl, selectedFile, {
-          headers: {
-            "Content-Type": selectedFile.type,
-            "x-amz-acl": "public-read",
-          },
-          withCredentials: false,
-        })
-
-        const removeQueryParamFromUrl = (url: string) => {
-          const urlObj = new URL(url)
-          urlObj.search = ""
-          return urlObj.toString()
-        }
-
-        const uploadedImageUrl = removeQueryParamFromUrl(uploadUrl)
+      uploadImage({ file: selectedFile, purposeType: "HOME_POPUP" }).then(async (uploadedImageUrl) => {
         setImageUrl(uploadedImageUrl)
         form.setValue("imageUrl", uploadedImageUrl)
       })
