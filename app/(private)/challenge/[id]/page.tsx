@@ -7,7 +7,12 @@ import { useForm } from "react-hook-form"
 
 import { deleteChallenge, updateChallenge, useChallenge } from "@/lib/apis/api"
 import { useConquerTargetPlaceLists } from "@/lib/apis/conquerTargetPlaceList"
-import { AdminChallengeDTO, AdminChallengeWelcomePopupDto, AdminUpdateChallengeRequestDTO } from "@/lib/generated-sources/openapi"
+import {
+  AdminChallengeConquestCompletionDto,
+  AdminChallengeDTO,
+  AdminChallengeWelcomePopupDto,
+  AdminUpdateChallengeRequestDTO,
+} from "@/lib/generated-sources/openapi"
 
 import { Contents } from "@/components/layout"
 
@@ -18,6 +23,7 @@ import ChallengeForm, {
   defaultValues,
   isPartnerLabelNameMissing,
 } from "../components/ChallengeForm"
+import ConquestCompletionSection from "../components/ConquestCompletionSection"
 import * as S from "./page.style"
 
 export default function ChallengeDetail() {
@@ -42,6 +48,15 @@ export default function ChallengeDetail() {
     if (!c.conquerTargetPlaceListId) return { label: "(지정 안 함)", value: "" }
     const matched = conquerTargetPlaceLists?.find((l) => l.id === c.conquerTargetPlaceListId)
     return { label: matched?.name ?? c.conquerTargetPlaceListId, value: c.conquerTargetPlaceListId }
+  }
+
+  function toConquestCompletionFormValues(c: AdminChallengeDTO): ChallengeFormValues["conquestCompletion"] {
+    return {
+      homeCardImageUrl: c.conquestCompletion?.homeCardImageUrl ?? null,
+      bannerImageUrl: c.conquestCompletion?.bannerImageUrl ?? null,
+      participantUserIdsText: c.conquestCompletion?.participantUserIds.join("\n") ?? "",
+      cards: c.conquestCompletion?.cards ?? [],
+    }
   }
 
   useEffect(() => {
@@ -70,6 +85,7 @@ export default function ChallengeDetail() {
         imageUrl: challenge.welcomePopup?.imageUrl || null,
         description: challenge.welcomePopup?.description || null,
       },
+      conquestCompletion: toConquestCompletionFormValues(challenge),
     })
   }, [challenge, conquerTargetPlaceLists])
 
@@ -119,6 +135,21 @@ export default function ChallengeDetail() {
         ? { imageUrl: values.welcomePopup.imageUrl || undefined, description: values.welcomePopup.description || undefined }
         : undefined
 
+    if (values.conquestCompletion.cards.some((c) => !c.placeListId.trim() || !c.title.trim())) {
+      alert("정복 완료 화면 카드의 저장리스트 ID와 제목을 입력해주세요.")
+      return
+    }
+    const homeCardImageUrl = values.conquestCompletion.homeCardImageUrl || null
+    const bannerImageUrl = values.conquestCompletion.bannerImageUrl || null
+    const participantUserIds = values.conquestCompletion.participantUserIdsText
+      .split(/[,\n]/)
+      .map((u) => u.trim())
+      .filter(Boolean)
+    const conquestCompletion: AdminChallengeConquestCompletionDto | null =
+      homeCardImageUrl || bannerImageUrl || participantUserIds.length > 0 || values.conquestCompletion.cards.length > 0
+        ? { homeCardImageUrl, bannerImageUrl, participantUserIds, cards: values.conquestCompletion.cards }
+        : null
+
     const payload: AdminUpdateChallengeRequestDTO = {
       name: values.name,
       invitationCode: values.inviteCode || undefined,
@@ -145,6 +176,8 @@ export default function ChallengeDetail() {
       lastMonthRankImageUrl: values.lastMonthRankImageUrl || undefined,
       modalImageUrl: values.modalImageUrl || undefined,
       welcomePopup,
+      // ponytail: 생성 타입에 `| null` 이 빠져 캐스팅 — 비우면 명시적 null 로 서버 값을 지운다.
+      conquestCompletion: conquestCompletion as AdminChallengeConquestCompletionDto | undefined,
     }
     await updateChallenge({ id, payload })
     alert("챌린지가 수정되었습니다.")
@@ -164,6 +197,7 @@ export default function ChallengeDetail() {
     <>
       <Contents.Normal>
         <ChallengeForm id="edit-challenge" form={form} onSubmit={handleFormSubmit} isEditMode={editMode} />
+        <ConquestCompletionSection form={form} disabled={!editMode} />
         {editMode ? (
           <S.ButtonGroup>
             <S.SubmitButton type="submit" form="edit-challenge">
@@ -194,6 +228,7 @@ export default function ChallengeDetail() {
                     imageUrl: originalChallenge.crusherGroup?.icon?.url,
                     imageWidth: originalChallenge.crusherGroup?.icon?.width,
                     imageHeight: originalChallenge.crusherGroup?.icon?.height,
+                    conquestCompletion: toConquestCompletionFormValues(originalChallenge),
                   })
                 }
               }}

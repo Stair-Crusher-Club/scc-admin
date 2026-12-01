@@ -7,6 +7,7 @@ import { toast } from "react-toastify"
 import {
   AdminImageUploadPurposeTypeDTO,
   AdminPlaceListAccessControlDto,
+  AdminPlaceListConquerorsDto,
   AdminPlaceListNameChipDto,
   AdminPlaceListPlaceDto,
   AdminSearchedPlaceDto,
@@ -49,6 +50,9 @@ export default function PlaceListDetailPage() {
   const [accessControl, setAccessControl] = useState<AdminPlaceListAccessControlDto>(
     AdminPlaceListAccessControlDto.Public,
   )
+  const [coverImageUrls, setCoverImageUrls] = useState<string[]>([])
+  const [conquerorUserIdsText, setConquerorUserIdsText] = useState("")
+  const [districtFiltersText, setDistrictFiltersText] = useState("")
   const [places, setPlaces] = useState<AdminPlaceListPlaceDto[]>([])
 
   useEffect(() => {
@@ -63,6 +67,9 @@ export default function PlaceListDetailPage() {
       setIconColor(placeList.iconColor ?? "#FFC01E")
       setAccessControl(placeList.accessControl)
       setPlaces(placeList.places)
+      setCoverImageUrls(placeList.coverImageUrl ? [placeList.coverImageUrl] : [])
+      setConquerorUserIdsText(placeList.conquerors?.userIds.join("\n") ?? "")
+      setDistrictFiltersText(placeList.districtFilters.join(", "))
     }
   }, [placeList])
 
@@ -82,6 +89,11 @@ export default function PlaceListDetailPage() {
         }
       : null
 
+    const conquerorsUserIds = conquerorUserIdsText.split(/[,\n]/).map((u) => u.trim()).filter(Boolean)
+    // 비면 「함께 정복한 사람들」 박스를 숨기도록 null 로 보낸다.
+    const conquerors: AdminPlaceListConquerorsDto | null =
+      conquerorsUserIds.length > 0 ? { userIds: conquerorsUserIds } : null
+
     try {
       await updatePlaceList({
         id: placeListId,
@@ -95,6 +107,10 @@ export default function PlaceListDetailPage() {
           iconColor: iconColor || null,
           accessControl,
           placeIds: places.map((p) => p.placeId),
+          coverImageUrl: coverImageUrls[0] ?? null,
+          // ponytail: nameChip 과 같은 이유(생성 타입에 `| null` 누락)로 캐스팅 — null 을 보내야 서버 값이 지워진다.
+          conquerors: conquerors as AdminPlaceListConquerorsDto | undefined,
+          districtFilters: districtFiltersText.split(",").map((d) => d.trim()).filter(Boolean),
         },
       })
       toast.success("리스트가 수정되었습니다.")
@@ -298,6 +314,53 @@ export default function PlaceListDetailPage() {
               </Select>
             </div>
 
+            <div className="space-y-3 rounded-md border p-4">
+              <div>
+                <h4 className="text-sm font-semibold">챌린지 정복 완료</h4>
+                <p className="text-xs text-muted-foreground">
+                  챌린지 정복 완료 화면의 권역 카드로 쓰이는 리스트에만 입력합니다.
+                </p>
+              </div>
+
+              <ImageUploader
+                value={coverImageUrls}
+                onChange={setCoverImageUrls}
+                purposeType={AdminImageUploadPurposeTypeDTO.Banner}
+                maxImages={1}
+                label="통이미지"
+              />
+              {coverImageUrls[0] && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={coverImageUrls[0]} alt="통이미지 미리보기" className="w-80 h-auto border rounded-md" />
+              )}
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">함께 정복한 사람들</label>
+                <textarea
+                  value={conquerorUserIdsText}
+                  onChange={(e) => setConquerorUserIdsText(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-md font-mono text-sm"
+                  rows={4}
+                  placeholder="userId 목록 (쉼표 또는 줄바꿈 구분)"
+                />
+                <p className="text-xs text-muted-foreground">
+                  닉네임 목록으로 보입니다. 비우면 나오지 않습니다.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <label className="text-sm font-medium">지도 자치구 필터</label>
+                <input
+                  value={districtFiltersText}
+                  onChange={(e) => setDistrictFiltersText(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-md"
+                  placeholder="예: 종로구, 중구, 용산구"
+                />
+                <p className="text-xs text-muted-foreground">
+                  쉼표로 구분합니다. 비우면 지도뷰에 지역 필터가 나오지 않습니다.
+                </p>
+              </div>
+            </div>
           </CardContent>
         </Card>
 

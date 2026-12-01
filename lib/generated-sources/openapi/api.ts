@@ -892,6 +892,62 @@ export interface AdminChallengeConditionDTO {
 /**
  * 
  * @export
+ * @interface AdminChallengeConquestCardDto
+ */
+export interface AdminChallengeConquestCardDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminChallengeConquestCardDto
+     */
+    'placeListId': string;
+    /**
+     * 카드 제목 (예: 올리브영 서울 정복 : 서울 전체)
+     * @type {string}
+     * @memberof AdminChallengeConquestCardDto
+     */
+    'title': string;
+    /**
+     * 카드 부제 (예: 서울 25개 자치구)
+     * @type {string}
+     * @memberof AdminChallengeConquestCardDto
+     */
+    'subtitle': string;
+}
+/**
+ * 정복 완료 화면(권역 카드) 데이터. 지정하지 않으면 정복 완료 화면이 빈 상태로 나온다.
+ * @export
+ * @interface AdminChallengeConquestCompletionDto
+ */
+export interface AdminChallengeConquestCompletionDto {
+    /**
+     * 정복 완료 상태의 홈 카드 통이미지 URL. 없으면 앱이 기존 텍스트 카드를 보여준다.
+     * @type {string}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'homeCardImageUrl'?: string | null;
+    /**
+     * 권역 카드 화면 상단 배너 통이미지 URL. 없으면 배너 영역을 숨긴다.
+     * @type {string}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'bannerImageUrl'?: string | null;
+    /**
+     * 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+     * @type {Array<string>}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'participantUserIds': Array<string>;
+    /**
+     * 권역 카드 목록. 배열 순서 = 화면 카드 순서.
+     * @type {Array<AdminChallengeConquestCardDto>}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'cards': Array<AdminChallengeConquestCardDto>;
+}
+/**
+ * 
+ * @export
  * @interface AdminChallengeDTO
  */
 export interface AdminChallengeDTO {
@@ -1051,6 +1107,12 @@ export interface AdminChallengeDTO {
      * @memberof AdminChallengeDTO
      */
     'welcomePopup'?: AdminChallengeWelcomePopupDto;
+    /**
+     * 
+     * @type {AdminChallengeConquestCompletionDto}
+     * @memberof AdminChallengeDTO
+     */
+    'conquestCompletion'?: AdminChallengeConquestCompletionDto;
 }
 /**
  * 챌린지 참여 직후 띄울 환영 팝업. 지정하지 않으면 기존 기본 팝업 동작을 따른다.
@@ -1548,6 +1610,12 @@ export interface AdminCreateChallengeRequestDTO {
      * @memberof AdminCreateChallengeRequestDTO
      */
     'welcomePopup'?: AdminChallengeWelcomePopupDto;
+    /**
+     * 
+     * @type {AdminChallengeConquestCompletionDto}
+     * @memberof AdminCreateChallengeRequestDTO
+     */
+    'conquestCompletion'?: AdminChallengeConquestCompletionDto;
 }
 /**
  * 정복 대상 장소 목록 생성 요청
@@ -1821,6 +1889,24 @@ export interface AdminCreatePlaceListRequestDto {
      * @memberof AdminCreatePlaceListRequestDto
      */
     'themes'?: Array<AdminUserInterestedThemeDto>;
+    /**
+     * 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+     * @type {string}
+     * @memberof AdminCreatePlaceListRequestDto
+     */
+    'coverImageUrl'?: string | null;
+    /**
+     * 
+     * @type {AdminPlaceListConquerorsDto}
+     * @memberof AdminCreatePlaceListRequestDto
+     */
+    'conquerors'?: AdminPlaceListConquerorsDto;
+    /**
+     * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
+     * @type {Array<string>}
+     * @memberof AdminCreatePlaceListRequestDto
+     */
+    'districtFilters'?: Array<string>;
     /**
      * 
      * @type {AdminPlaceListAccessControlDto}
@@ -2789,6 +2875,19 @@ export type AdminPlaceListAccessControlDto = typeof AdminPlaceListAccessControlD
 
 
 /**
+ * 저장리스트 상세의 「함께 정복한 사람들」.
+ * @export
+ * @interface AdminPlaceListConquerorsDto
+ */
+export interface AdminPlaceListConquerorsDto {
+    /**
+     * 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+     * @type {Array<string>}
+     * @memberof AdminPlaceListConquerorsDto
+     */
+    'userIds': Array<string>;
+}
+/**
  * 저장 리스트 상세 정보 (장소 목록 포함)
  * @export
  * @interface AdminPlaceListDetailDto
@@ -2836,6 +2935,24 @@ export interface AdminPlaceListDetailDto {
      * @memberof AdminPlaceListDetailDto
      */
     'themes': Array<AdminUserInterestedThemeDto>;
+    /**
+     * 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+     * @type {string}
+     * @memberof AdminPlaceListDetailDto
+     */
+    'coverImageUrl'?: string | null;
+    /**
+     * 
+     * @type {AdminPlaceListConquerorsDto}
+     * @memberof AdminPlaceListDetailDto
+     */
+    'conquerors'?: AdminPlaceListConquerorsDto;
+    /**
+     * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
+     * @type {Array<string>}
+     * @memberof AdminPlaceListDetailDto
+     */
+    'districtFilters': Array<string>;
     /**
      * 
      * @type {AdminPlaceListAccessControlDto}
@@ -3942,6 +4059,12 @@ export interface AdminUpdateChallengeRequestDTO {
      * @memberof AdminUpdateChallengeRequestDTO
      */
     'welcomePopup'?: AdminChallengeWelcomePopupDto;
+    /**
+     * 
+     * @type {AdminChallengeConquestCompletionDto}
+     * @memberof AdminUpdateChallengeRequestDTO
+     */
+    'conquestCompletion'?: AdminChallengeConquestCompletionDto;
 }
 /**
  * 정복 대상 장소 목록 수정 요청. startAt/endAt/displayName/markerIcon 은 부분 수정이 아니라 덮어쓰기다 — 값을 보내지 않으면 null 로 저장된다. 
@@ -4158,6 +4281,24 @@ export interface AdminUpdatePlaceListRequestDto {
      * @memberof AdminUpdatePlaceListRequestDto
      */
     'themes'?: Array<AdminUserInterestedThemeDto>;
+    /**
+     * 통이미지 URL. 있으면 상세 상단을 이 이미지로 대체한다.
+     * @type {string}
+     * @memberof AdminUpdatePlaceListRequestDto
+     */
+    'coverImageUrl'?: string | null;
+    /**
+     * 
+     * @type {AdminPlaceListConquerorsDto}
+     * @memberof AdminUpdatePlaceListRequestDto
+     */
+    'conquerors'?: AdminPlaceListConquerorsDto;
+    /**
+     * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
+     * @type {Array<string>}
+     * @memberof AdminUpdatePlaceListRequestDto
+     */
+    'districtFilters'?: Array<string>;
     /**
      * 
      * @type {AdminPlaceListAccessControlDto}
