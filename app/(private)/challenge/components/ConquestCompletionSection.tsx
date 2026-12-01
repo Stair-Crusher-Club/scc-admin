@@ -2,6 +2,9 @@
 
 import { UseFormReturn, useFieldArray } from "react-hook-form"
 
+import { AdminImageUploadPurposeTypeDTO } from "@/lib/generated-sources/openapi"
+
+import ImageUploader from "@/components/ImageUploader"
 import { css } from "@/styles/css"
 import { Flex } from "@/styles/jsx"
 
@@ -29,13 +32,32 @@ interface Props {
   disabled: boolean
 }
 
-/** 챌린지 정복 완료 화면(권역 카드) 데이터. 참여자·카드가 모두 비면 저장 시 null 로 보낸다. */
+/** 챌린지 정복 완료 화면(권역 카드) 데이터. 배너·참여자·카드가 모두 비면 저장 시 null 로 보낸다. */
 export default function ConquestCompletionSection({ form, disabled }: Props) {
   const { fields, append, remove, move } = useFieldArray({ control: form.control, name: "conquestCompletion.cards" })
+  const bannerImageUrl = form.watch("conquestCompletion.bannerImageUrl")
 
   return (
     <section className={css({ width: "50rem", marginTop: "24px", padding: "16px", border: "1px solid #e5e7eb", borderRadius: "8px" })}>
       <h3 className={css({ fontSize: "16px", fontWeight: "600", marginBottom: "12px" })}>정복 완료 화면</h3>
+
+      {/* ponytail: ImageUploader 는 업로드 중에만 disabled 를 받는다 — 수정 모드가 아니면 아예 숨기고 미리보기만 보인다. */}
+      {!disabled && (
+        <ImageUploader
+          value={bannerImageUrl ? [bannerImageUrl] : []}
+          onChange={(urls) => form.setValue("conquestCompletion.bannerImageUrl", urls[0] ?? null, { shouldDirty: true })}
+          purposeType={AdminImageUploadPurposeTypeDTO.Banner}
+          maxImages={1}
+          label="배너 이미지"
+        />
+      )}
+      {bannerImageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={bannerImageUrl} alt="배너 이미지 미리보기" className={css({ width: "20rem", height: "auto", marginTop: "8px", border: "1px solid #e5e7eb", borderRadius: "6px" })} />
+      )}
+      <div className={css({ fontSize: "12px", color: "#6b7280", marginTop: "4px", marginBottom: "16px" })}>
+        참여자 수가 들어간 배너 통이미지. 누르면 정복자 닉네임 목록이 뜹니다. 비우면 배너가 나오지 않습니다.
+      </div>
 
       <label htmlFor="conquestParticipantUserIds" className={labelStyle}>
         참여자 userId 목록
@@ -49,7 +71,7 @@ export default function ConquestCompletionSection({ form, disabled }: Props) {
         className={css(inputStyle, { width: "100%", fontFamily: "monospace" })}
       />
       <div className={css({ fontSize: "12px", color: "#6b7280", marginBottom: "16px" })}>
-        「N명과 함께 정복 완료!」 배너와 정복자 닉네임 목록에 쓰입니다.
+        배너를 눌렀을 때 뜨는 정복자 닉네임 목록에 쓰입니다.
       </div>
 
       <span className={labelStyle}>권역 카드 (위에서부터 화면 순서)</span>

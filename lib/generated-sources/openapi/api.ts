@@ -921,6 +921,12 @@ export interface AdminChallengeConquestCardDto {
  */
 export interface AdminChallengeConquestCompletionDto {
     /**
+     * 권역 카드 화면 상단 배너 통이미지 URL. 없으면 배너 영역을 숨긴다.
+     * @type {string}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'bannerImageUrl'?: string | null;
+    /**
      * 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
      * @type {Array<string>}
      * @memberof AdminChallengeConquestCompletionDto
