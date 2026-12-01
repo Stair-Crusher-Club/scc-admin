@@ -3,6 +3,7 @@
 import { useState } from "react"
 
 import { Contents } from "@/components/layout"
+import { storage } from "@/lib/storage"
 
 function extractPageId(notionUrl: string): string | null {
   try {
@@ -57,7 +58,10 @@ export default function AttendanceAdminPage() {
     try {
       const res = await fetch("/notion/shorten", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${storage.get("token")}`,
+        },
         body: JSON.stringify({ url: originalUrl }),
       })
       if (res.ok) {
