@@ -892,6 +892,50 @@ export interface AdminChallengeConditionDTO {
 /**
  * 
  * @export
+ * @interface AdminChallengeConquestCardDto
+ */
+export interface AdminChallengeConquestCardDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminChallengeConquestCardDto
+     */
+    'placeListId': string;
+    /**
+     * 카드 제목 (예: 올리브영 서울 정복 : 서울 전체)
+     * @type {string}
+     * @memberof AdminChallengeConquestCardDto
+     */
+    'title': string;
+    /**
+     * 카드 부제 (예: 서울 25개 자치구)
+     * @type {string}
+     * @memberof AdminChallengeConquestCardDto
+     */
+    'subtitle': string;
+}
+/**
+ * 정복 완료 화면(권역 카드) 데이터. 지정하지 않으면 정복 완료 화면이 빈 상태로 나온다.
+ * @export
+ * @interface AdminChallengeConquestCompletionDto
+ */
+export interface AdminChallengeConquestCompletionDto {
+    /**
+     * 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+     * @type {Array<string>}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'participantUserIds': Array<string>;
+    /**
+     * 권역 카드 목록. 배열 순서 = 화면 카드 순서.
+     * @type {Array<AdminChallengeConquestCardDto>}
+     * @memberof AdminChallengeConquestCompletionDto
+     */
+    'cards': Array<AdminChallengeConquestCardDto>;
+}
+/**
+ * 
+ * @export
  * @interface AdminChallengeDTO
  */
 export interface AdminChallengeDTO {
@@ -1051,6 +1095,12 @@ export interface AdminChallengeDTO {
      * @memberof AdminChallengeDTO
      */
     'welcomePopup'?: AdminChallengeWelcomePopupDto;
+    /**
+     * 
+     * @type {AdminChallengeConquestCompletionDto}
+     * @memberof AdminChallengeDTO
+     */
+    'conquestCompletion'?: AdminChallengeConquestCompletionDto;
 }
 /**
  * 챌린지 참여 직후 띄울 환영 팝업. 지정하지 않으면 기존 기본 팝업 동작을 따른다.
@@ -1548,6 +1598,12 @@ export interface AdminCreateChallengeRequestDTO {
      * @memberof AdminCreateChallengeRequestDTO
      */
     'welcomePopup'?: AdminChallengeWelcomePopupDto;
+    /**
+     * 
+     * @type {AdminChallengeConquestCompletionDto}
+     * @memberof AdminCreateChallengeRequestDTO
+     */
+    'conquestCompletion'?: AdminChallengeConquestCompletionDto;
 }
 /**
  * 정복 대상 장소 목록 생성 요청
@@ -1815,11 +1871,11 @@ export interface AdminCreatePlaceListRequestDto {
      */
     'coverImageUrl'?: string | null;
     /**
-     * 이 리스트가 속한 챌린지 ID
-     * @type {string}
+     * 
+     * @type {AdminPlaceListConquerorsDto}
      * @memberof AdminCreatePlaceListRequestDto
      */
-    'challengeId'?: string | null;
+    'conquerors'?: AdminPlaceListConquerorsDto;
     /**
      * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
      * @type {Array<string>}
@@ -2763,6 +2819,25 @@ export type AdminPlaceListAccessControlDto = typeof AdminPlaceListAccessControlD
 
 
 /**
+ * 저장리스트 상세의 「함께 정복한 사람들」.
+ * @export
+ * @interface AdminPlaceListConquerorsDto
+ */
+export interface AdminPlaceListConquerorsDto {
+    /**
+     * 안내문에 들어갈 정복 대상 브랜드명 (예: 올리브영)
+     * @type {string}
+     * @memberof AdminPlaceListConquerorsDto
+     */
+    'targetKeyword': string;
+    /**
+     * 정복자 userId 목록. 이 순서대로 닉네임을 보여준다.
+     * @type {Array<string>}
+     * @memberof AdminPlaceListConquerorsDto
+     */
+    'userIds': Array<string>;
+}
+/**
  * 저장 리스트 상세 정보 (장소 목록 포함)
  * @export
  * @interface AdminPlaceListDetailDto
@@ -2817,11 +2892,11 @@ export interface AdminPlaceListDetailDto {
      */
     'coverImageUrl'?: string | null;
     /**
-     * 이 리스트가 속한 챌린지 ID
-     * @type {string}
+     * 
+     * @type {AdminPlaceListConquerorsDto}
      * @memberof AdminPlaceListDetailDto
      */
-    'challengeId'?: string | null;
+    'conquerors'?: AdminPlaceListConquerorsDto;
     /**
      * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
      * @type {Array<string>}
@@ -3934,6 +4009,12 @@ export interface AdminUpdateChallengeRequestDTO {
      * @memberof AdminUpdateChallengeRequestDTO
      */
     'welcomePopup'?: AdminChallengeWelcomePopupDto;
+    /**
+     * 
+     * @type {AdminChallengeConquestCompletionDto}
+     * @memberof AdminUpdateChallengeRequestDTO
+     */
+    'conquestCompletion'?: AdminChallengeConquestCompletionDto;
 }
 /**
  * 정복 대상 장소 목록 수정 요청. startAt/endAt/displayName/markerIcon 은 부분 수정이 아니라 덮어쓰기다 — 값을 보내지 않으면 null 로 저장된다. 
@@ -4157,11 +4238,11 @@ export interface AdminUpdatePlaceListRequestDto {
      */
     'coverImageUrl'?: string | null;
     /**
-     * 이 리스트가 속한 챌린지 ID
-     * @type {string}
+     * 
+     * @type {AdminPlaceListConquerorsDto}
      * @memberof AdminUpdatePlaceListRequestDto
      */
-    'challengeId'?: string | null;
+    'conquerors'?: AdminPlaceListConquerorsDto;
     /**
      * 지도뷰 자치구 필터 칩 목록(예: 종로구). 비어 있으면 필터 없음.
      * @type {Array<string>}

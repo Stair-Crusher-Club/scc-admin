@@ -13,6 +13,7 @@ import {
   AdminChallengeB2bFormSchemaDTO,
   AdminChallengeB2bFormSchemaAvailableFieldDTO,
   AdminChallengeB2bFormSchemaAvailableFieldNameEnumDTO,
+  AdminChallengeConquestCardDto,
 } from "@/lib/generated-sources/openapi"
 
 import RemoteImage from "@/components/RemoteImage"
@@ -67,6 +68,11 @@ export interface ChallengeFormValues {
     imageUrl?: string | null
     description?: string | null
   }
+  // 정복 완료 화면(권역 카드). 수정 화면의 ConquestCompletionSection 에서만 편집한다.
+  conquestCompletion: {
+    participantUserIdsText: string
+    cards: AdminChallengeConquestCardDto[]
+  }
 }
 
 // 서버는 crusherGroup 을 통째로 덮어쓰고, 이름이 비면 화면에서 crusherGroup 을 아예 안 보낸다.
@@ -104,6 +110,7 @@ export const defaultValues: Partial<ChallengeFormValues> = {
   lastMonthRankImageUrl: null,
   modalImageUrl: null,
   welcomePopup: { imageUrl: null, description: null },
+  conquestCompletion: { participantUserIdsText: "", cards: [] },
 }
 
 interface Props {

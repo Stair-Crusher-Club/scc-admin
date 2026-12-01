@@ -7,6 +7,7 @@ import { toast } from "react-toastify"
 import {
   AdminImageUploadPurposeTypeDTO,
   AdminPlaceListAccessControlDto,
+  AdminPlaceListConquerorsDto,
   AdminPlaceListNameChipDto,
   AdminPlaceListPlaceDto,
   AdminSearchedPlaceDto,
@@ -50,7 +51,8 @@ export default function PlaceListDetailPage() {
     AdminPlaceListAccessControlDto.Public,
   )
   const [coverImageUrls, setCoverImageUrls] = useState<string[]>([])
-  const [challengeId, setChallengeId] = useState("")
+  const [conquerorsKeyword, setConquerorsKeyword] = useState("")
+  const [conquerorUserIdsText, setConquerorUserIdsText] = useState("")
   const [districtFiltersText, setDistrictFiltersText] = useState("")
   const [places, setPlaces] = useState<AdminPlaceListPlaceDto[]>([])
 
@@ -67,7 +69,8 @@ export default function PlaceListDetailPage() {
       setAccessControl(placeList.accessControl)
       setPlaces(placeList.places)
       setCoverImageUrls(placeList.coverImageUrl ? [placeList.coverImageUrl] : [])
-      setChallengeId(placeList.challengeId ?? "")
+      setConquerorsKeyword(placeList.conquerors?.targetKeyword ?? "")
+      setConquerorUserIdsText(placeList.conquerors?.userIds.join("\n") ?? "")
       setDistrictFiltersText(placeList.districtFilters.join(", "))
     }
   }, [placeList])
@@ -88,6 +91,16 @@ export default function PlaceListDetailPage() {
         }
       : null
 
+    const conquerorsUserIds = conquerorUserIdsText.split(/[,\n]/).map((u) => u.trim()).filter(Boolean)
+    if (!conquerorsKeyword.trim() && conquerorsUserIds.length > 0) {
+      toast.error("함께 정복한 사람들의 브랜드명을 입력해주세요.")
+      return
+    }
+    // 둘 다 비면 「함께 정복한 사람들」 박스를 숨기도록 null 로 보낸다.
+    const conquerors: AdminPlaceListConquerorsDto | null = conquerorsKeyword.trim()
+      ? { targetKeyword: conquerorsKeyword.trim(), userIds: conquerorsUserIds }
+      : null
+
     try {
       await updatePlaceList({
         id: placeListId,
@@ -102,7 +115,8 @@ export default function PlaceListDetailPage() {
           accessControl,
           placeIds: places.map((p) => p.placeId),
           coverImageUrl: coverImageUrls[0] ?? null,
-          challengeId: challengeId.trim() || null,
+          // ponytail: nameChip 과 같은 이유(생성 타입에 `| null` 누락)로 캐스팅 — null 을 보내야 서버 값이 지워진다.
+          conquerors: conquerors as AdminPlaceListConquerorsDto | undefined,
           districtFilters: districtFiltersText.split(",").map((d) => d.trim()).filter(Boolean),
         },
       })
@@ -328,13 +342,23 @@ export default function PlaceListDetailPage() {
               )}
 
               <div className="space-y-2">
-                <label className="text-sm font-medium">연결 챌린지 ID</label>
+                <label className="text-sm font-medium">함께 정복한 사람들</label>
                 <input
-                  value={challengeId}
-                  onChange={(e) => setChallengeId(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-md font-mono text-sm"
-                  placeholder="미연결"
+                  value={conquerorsKeyword}
+                  onChange={(e) => setConquerorsKeyword(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-md"
+                  placeholder="브랜드명 (예: 올리브영)"
                 />
+                <textarea
+                  value={conquerorUserIdsText}
+                  onChange={(e) => setConquerorUserIdsText(e.target.value)}
+                  className="w-full px-3 py-2 border rounded-md font-mono text-sm"
+                  rows={4}
+                  placeholder="userId 목록 (쉼표 또는 줄바꿈 구분)"
+                />
+                <p className="text-xs text-muted-foreground">
+                  안내문 「{"{브랜드명}"} 정복하기에 참여한 모든 크루의 닉네임이에요.」와 닉네임 목록으로 보입니다. 둘 다 비우면 나오지 않습니다.
+                </p>
               </div>
 
               <div className="space-y-2">
