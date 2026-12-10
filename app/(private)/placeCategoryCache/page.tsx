@@ -56,6 +56,7 @@ const PLACE_CATEGORIES: { value: PlaceCategoryDto; label: string }[] = [
   { value: PlaceCategoryDto.SubwayStation, label: "지하철역" },
   { value: PlaceCategoryDto.Bank, label: "은행" },
   { value: PlaceCategoryDto.CulturalFacilities, label: "문화시설" },
+  { value: PlaceCategoryDto.Cinema, label: "영화관" },
   { value: PlaceCategoryDto.Agency, label: "대행사" },
   { value: PlaceCategoryDto.PublicOffice, label: "공공기관" },
   { value: PlaceCategoryDto.Attraction, label: "관광지" },

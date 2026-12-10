@@ -3,10 +3,18 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { format } from "date-fns"
 
-import { AdminPlaceSpecialAccessibilityDto } from "@/lib/generated-sources/openapi"
+import {
+  AdminPlaceSpecialAccessibilityDto,
+  AdminPlaceSpecialAccessibilityDtoAccessibilityTypeEnum,
+} from "@/lib/generated-sources/openapi"
 
 import { DataTableColumnHeader } from "@/components/ui/data-table"
 import { Badge } from "@/components/ui/badge"
+
+export const accessibilityTypeLabels: Record<AdminPlaceSpecialAccessibilityDtoAccessibilityTypeEnum, string> = {
+  BBUCLE_ROAD: "뿌클로드",
+  CINEMA: "영화관",
+}
 
 const bbucleRoadTypeLabels: Record<string, string> = {
   BASEBALL_STADIUM: "야구장",
@@ -18,7 +26,7 @@ export const getColumns = (): ColumnDef<AdminPlaceSpecialAccessibilityDto>[] => 
     id: "thumbnail",
     header: "썸네일",
     cell: ({ row }) => {
-      const url = row.original.bbucleRoadData?.thumbnailImageUrl
+      const url = row.original.bbucleRoadData?.thumbnailImageUrl ?? row.original.cinemaData?.heroImages[0]?.url
       return url ? (
         <div className="relative w-20 h-20 rounded overflow-hidden">
           <img src={url} alt="썸네일" className="w-full h-full object-cover" />
@@ -38,7 +46,7 @@ export const getColumns = (): ColumnDef<AdminPlaceSpecialAccessibilityDto>[] => 
     accessorKey: "accessibilityType",
     header: "접근성 타입",
     cell: ({ row }) => {
-      return <Badge variant="outline">{row.original.accessibilityType}</Badge>
+      return <Badge variant="outline">{accessibilityTypeLabels[row.original.accessibilityType]}</Badge>
     },
   },
   {
