@@ -16,9 +16,11 @@ import {
 } from "@/lib/generated-sources/openapi"
 
 import { Button } from "@/components/ui/button"
+import { Card, CardContent } from "@/components/ui/card"
 import { Contents } from "@/components/layout"
 
 import PSAForm, { PSAFormValues, SelectedPlaceInfo, defaultValues } from "../components/PSAForm"
+import { accessibilityTypeLabels } from "../components/columns"
 
 export default function PlaceSpecialAccessibilityDetail() {
   const router = useRouter()
@@ -98,6 +100,33 @@ export default function PlaceSpecialAccessibilityDetail() {
     return (
       <Contents.Normal>
         <div className="text-center py-8 text-red-500">데이터를 불러오는데 실패했습니다.</div>
+      </Contents.Normal>
+    )
+  }
+
+  // ponytail: 영화관 데이터는 적재 스크립트(scc-server/automation/cgv-conquest-import)로만 쓴다 — 편집 UI 없음
+  if (data.accessibilityType === "CINEMA") {
+    return (
+      <Contents.Normal>
+        <Card>
+          <CardContent className="p-6 space-y-2 text-sm">
+            <p>
+              <span className="font-medium">{data.placeName}</span>
+              <span className="text-muted-foreground ml-2">{accessibilityTypeLabels[data.accessibilityType]}</span>
+            </p>
+            <p>층: {data.cinemaData?.floorText ?? "-"}</p>
+            <p>
+              상영관 {data.cinemaData?.screens.length ?? 0}개 · 섹션 {data.cinemaData?.sections.length ?? 0}개 · 정복자{" "}
+              {data.cinemaData?.crushers.length ?? 0}명
+            </p>
+            <p className="text-muted-foreground">영화관 데이터는 적재 스크립트로만 수정합니다. 어드민에서는 조회·삭제만 할 수 있습니다.</p>
+          </CardContent>
+        </Card>
+        <div className="flex justify-start mt-4">
+          <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
+            {isDeleting ? "삭제 중..." : "삭제"}
+          </Button>
+        </div>
       </Contents.Normal>
     )
   }

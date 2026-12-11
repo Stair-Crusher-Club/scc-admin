@@ -1134,6 +1134,294 @@ export interface AdminChallengeWelcomePopupDto {
     'description'?: string | null;
 }
 /**
+ * 영화관 접근성 상세 정보 (어드민용). api-spec CinemaAccessibilityDto 와 같은 구조 — 서버 저장소(JSONB) 원본과 1:1.
+ * @export
+ * @interface AdminCinemaAccessibilityDto
+ */
+export interface AdminCinemaAccessibilityDto {
+    /**
+     * 영화관 층 표기 (예: 6~7층). 카드 부제·상세 상단 부제.
+     * @type {string}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'floorText': string;
+    /**
+     * 상세 상단 \'접근성 요약\' 불릿
+     * @type {Array<string>}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'summaryLines': Array<string>;
+    /**
+     * 상세 상단 가로 사진 캐러셀
+     * @type {Array<AdminCinemaImageDto>}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'heroImages': Array<AdminCinemaImageDto>;
+    /**
+     * \'가게정보 > CGV 예매하러 가기\' 링크
+     * @type {string}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'ticketingUrl'?: string | null;
+    /**
+     * 목록 카드 태그
+     * @type {Array<string>}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'cardTags': Array<string>;
+    /**
+     * 탭별 본문 섹션. 같은 tab 안에서는 배열 순서대로 그린다.
+     * @type {Array<AdminCinemaSectionDto>}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'sections': Array<AdminCinemaSectionDto>;
+    /**
+     * 홈 탭의 파트별 요약 카드
+     * @type {Array<AdminCinemaTabSummaryDto>}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'tabSummaries': Array<AdminCinemaTabSummaryDto>;
+    /**
+     * 상영관별 휠체어석
+     * @type {Array<AdminCinemaScreenDto>}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'screens': Array<AdminCinemaScreenDto>;
+    /**
+     * 정복자 탭 닉네임 목록
+     * @type {Array<string>}
+     * @memberof AdminCinemaAccessibilityDto
+     */
+    'crushers': Array<string>;
+}
+/**
+ * 
+ * @export
+ * @interface AdminCinemaImageDto
+ */
+export interface AdminCinemaImageDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaImageDto
+     */
+    'url': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaImageDto
+     */
+    'caption'?: string | null;
+}
+/**
+ * 회색 박스 메모 (작성자·날짜)
+ * @export
+ * @interface AdminCinemaNoteDto
+ */
+export interface AdminCinemaNoteDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaNoteDto
+     */
+    'text': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaNoteDto
+     */
+    'author'?: string | null;
+    /**
+     * yyyy-MM-dd
+     * @type {string}
+     * @memberof AdminCinemaNoteDto
+     */
+    'date'?: string | null;
+}
+/**
+ * 키-값 한 줄
+ * @export
+ * @interface AdminCinemaRowDto
+ */
+export interface AdminCinemaRowDto {
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaRowDto
+     */
+    'label': string;
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaRowDto
+     */
+    'value': string;
+}
+/**
+ * 상영관 하나의 휠체어석 정보
+ * @export
+ * @interface AdminCinemaScreenDto
+ */
+export interface AdminCinemaScreenDto {
+    /**
+     * 상영관 이름 (예: 1관)
+     * @type {string}
+     * @memberof AdminCinemaScreenDto
+     */
+    'name': string;
+    /**
+     * 상영관 층 (예: 6층)
+     * @type {string}
+     * @memberof AdminCinemaScreenDto
+     */
+    'floor'?: string | null;
+    /**
+     * 
+     * @type {AdminCinemaSeatPositionDto}
+     * @memberof AdminCinemaScreenDto
+     */
+    'seatPosition': AdminCinemaSeatPositionDto;
+    /**
+     * 휠체어석 위치 설명 원문 (예: 맨 뒷줄 H열)
+     * @type {string}
+     * @memberof AdminCinemaScreenDto
+     */
+    'seatText': string;
+    /**
+     * 총 좌석 수
+     * @type {number}
+     * @memberof AdminCinemaScreenDto
+     */
+    'seatCount'?: number | null;
+    /**
+     * 좌석 배치도 / 휠체어석 시야 사진
+     * @type {Array<AdminCinemaImageDto>}
+     * @memberof AdminCinemaScreenDto
+     */
+    'images': Array<AdminCinemaImageDto>;
+    /**
+     * 
+     * @type {Array<AdminCinemaNoteDto>}
+     * @memberof AdminCinemaScreenDto
+     */
+    'notes': Array<AdminCinemaNoteDto>;
+    /**
+     * yyyy-MM-dd
+     * @type {string}
+     * @memberof AdminCinemaScreenDto
+     */
+    'updatedDate'?: string | null;
+}
+/**
+ * 상영관 휠체어석 위치
+ * @export
+ * @enum {string}
+ */
+
+export const AdminCinemaSeatPositionDto = {
+    Frontmost: 'FRONTMOST',
+    Front: 'FRONT',
+    Middle: 'MIDDLE',
+    Back: 'BACK',
+    Backmost: 'BACKMOST',
+    None: 'NONE',
+    Unknown: 'UNKNOWN'
+} as const;
+
+export type AdminCinemaSeatPositionDto = typeof AdminCinemaSeatPositionDto[keyof typeof AdminCinemaSeatPositionDto];
+
+
+/**
+ * 
+ * @export
+ * @interface AdminCinemaSectionDto
+ */
+export interface AdminCinemaSectionDto {
+    /**
+     * 
+     * @type {AdminCinemaTabDto}
+     * @memberof AdminCinemaSectionDto
+     */
+    'tab': AdminCinemaTabDto;
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaSectionDto
+     */
+    'title': string;
+    /**
+     * 정보 갱신일 (yyyy-MM-dd)
+     * @type {string}
+     * @memberof AdminCinemaSectionDto
+     */
+    'updatedDate'?: string | null;
+    /**
+     * 
+     * @type {Array<AdminCinemaImageDto>}
+     * @memberof AdminCinemaSectionDto
+     */
+    'images': Array<AdminCinemaImageDto>;
+    /**
+     * 
+     * @type {Array<AdminCinemaRowDto>}
+     * @memberof AdminCinemaSectionDto
+     */
+    'rows': Array<AdminCinemaRowDto>;
+    /**
+     * 
+     * @type {Array<AdminCinemaNoteDto>}
+     * @memberof AdminCinemaSectionDto
+     */
+    'notes': Array<AdminCinemaNoteDto>;
+}
+/**
+ * 영화관 상세 탭 (홈·정복자 탭은 데이터 구분이 없어 제외)
+ * @export
+ * @enum {string}
+ */
+
+export const AdminCinemaTabDto = {
+    Arrival: 'ARRIVAL',
+    Ticketing: 'TICKETING',
+    Screen: 'SCREEN',
+    Restroom: 'RESTROOM'
+} as const;
+
+export type AdminCinemaTabDto = typeof AdminCinemaTabDto[keyof typeof AdminCinemaTabDto];
+
+
+/**
+ * 홈 탭의 파트별 요약 카드. \'OO 정보 더보기\' 는 tab 으로 이동.
+ * @export
+ * @interface AdminCinemaTabSummaryDto
+ */
+export interface AdminCinemaTabSummaryDto {
+    /**
+     * 
+     * @type {AdminCinemaTabDto}
+     * @memberof AdminCinemaTabSummaryDto
+     */
+    'tab': AdminCinemaTabDto;
+    /**
+     * yyyy-MM-dd
+     * @type {string}
+     * @memberof AdminCinemaTabSummaryDto
+     */
+    'updatedDate'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AdminCinemaTabSummaryDto
+     */
+    'imageUrl'?: string | null;
+    /**
+     * 
+     * @type {Array<AdminCinemaRowDto>}
+     * @memberof AdminCinemaTabSummaryDto
+     */
+    'rows': Array<AdminCinemaRowDto>;
+}
+/**
  * 원형 검색 영역
  * @export
  * @interface AdminCircleSearchRegionDto
@@ -3256,6 +3544,12 @@ export interface AdminPlaceSpecialAccessibilityDto {
     'bbucleRoadData'?: AdminPlaceSpecialAccessibilityBbucleRoadDataDto;
     /**
      * 
+     * @type {AdminCinemaAccessibilityDto}
+     * @memberof AdminPlaceSpecialAccessibilityDto
+     */
+    'cinemaData'?: AdminCinemaAccessibilityDto;
+    /**
+     * 
      * @type {EpochMillisTimestamp}
      * @memberof AdminPlaceSpecialAccessibilityDto
      */
@@ -3269,7 +3563,8 @@ export interface AdminPlaceSpecialAccessibilityDto {
 }
 
 export const AdminPlaceSpecialAccessibilityDtoAccessibilityTypeEnum = {
-    BbucleRoad: 'BBUCLE_ROAD'
+    BbucleRoad: 'BBUCLE_ROAD',
+    Cinema: 'CINEMA'
 } as const;
 
 export type AdminPlaceSpecialAccessibilityDtoAccessibilityTypeEnum = typeof AdminPlaceSpecialAccessibilityDtoAccessibilityTypeEnum[keyof typeof AdminPlaceSpecialAccessibilityDtoAccessibilityTypeEnum];
@@ -5390,7 +5685,7 @@ export interface CreateMapMarkerDTO {
     'customImageUrl'?: string;
 }
 /**
- * 장소 특수 접근성 생성 요청
+ * 장소 특수 접근성 생성 요청. accessibilityType 에 해당하는 데이터 필드가 필수다 (BBUCLE_ROAD → bbucleRoadData, CINEMA → cinemaData). 없으면 400. 
  * @export
  * @interface CreatePlaceSpecialAccessibilityRequestDto
  */
@@ -5412,11 +5707,18 @@ export interface CreatePlaceSpecialAccessibilityRequestDto {
      * @type {AdminPlaceSpecialAccessibilityBbucleRoadDataDto}
      * @memberof CreatePlaceSpecialAccessibilityRequestDto
      */
-    'bbucleRoadData': AdminPlaceSpecialAccessibilityBbucleRoadDataDto;
+    'bbucleRoadData'?: AdminPlaceSpecialAccessibilityBbucleRoadDataDto;
+    /**
+     * 
+     * @type {AdminCinemaAccessibilityDto}
+     * @memberof CreatePlaceSpecialAccessibilityRequestDto
+     */
+    'cinemaData'?: AdminCinemaAccessibilityDto;
 }
 
 export const CreatePlaceSpecialAccessibilityRequestDtoAccessibilityTypeEnum = {
-    BbucleRoad: 'BBUCLE_ROAD'
+    BbucleRoad: 'BBUCLE_ROAD',
+    Cinema: 'CINEMA'
 } as const;
 
 export type CreatePlaceSpecialAccessibilityRequestDtoAccessibilityTypeEnum = typeof CreatePlaceSpecialAccessibilityRequestDtoAccessibilityTypeEnum[keyof typeof CreatePlaceSpecialAccessibilityRequestDtoAccessibilityTypeEnum];
@@ -5543,7 +5845,8 @@ export interface GetSearchPreset200Response {
 
 export const HomeBannerTypeDTO = {
     Main: 'MAIN',
-    Strip: 'STRIP'
+    Strip: 'STRIP',
+    QuickAction: 'QUICK_ACTION'
 } as const;
 
 export type HomeBannerTypeDTO = typeof HomeBannerTypeDTO[keyof typeof HomeBannerTypeDTO];
@@ -5787,7 +6090,8 @@ export const PlaceCategoryDto = {
     Restaurant: 'RESTAURANT',
     Cafe: 'CAFE',
     Hospital: 'HOSPITAL',
-    Pharmacy: 'PHARMACY'
+    Pharmacy: 'PHARMACY',
+    Cinema: 'CINEMA'
 } as const;
 
 export type PlaceCategoryDto = typeof PlaceCategoryDto[keyof typeof PlaceCategoryDto];
@@ -6073,7 +6377,7 @@ export interface UpdateMapMarkerDTO {
     'customImageUrl'?: string;
 }
 /**
- * 장소 특수 접근성 수정 요청
+ * 장소 특수 접근성 수정 요청. accessibilityType 은 바꿀 수 없으며, 그 타입에 해당하는 데이터 필드(BBUCLE_ROAD → bbucleRoadData, CINEMA → cinemaData)만 반영된다. 
  * @export
  * @interface UpdatePlaceSpecialAccessibilityRequestDto
  */
@@ -6084,6 +6388,12 @@ export interface UpdatePlaceSpecialAccessibilityRequestDto {
      * @memberof UpdatePlaceSpecialAccessibilityRequestDto
      */
     'bbucleRoadData'?: AdminPlaceSpecialAccessibilityBbucleRoadDataDto;
+    /**
+     * 
+     * @type {AdminCinemaAccessibilityDto}
+     * @memberof UpdatePlaceSpecialAccessibilityRequestDto
+     */
+    'cinemaData'?: AdminCinemaAccessibilityDto;
 }
 /**
  * 

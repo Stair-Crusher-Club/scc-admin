@@ -53,6 +53,7 @@ export interface Banner {
 export const bannerTypeLabels: Record<HomeBannerTypeDTO, string> = {
   [HomeBannerTypeDTO.Main]: "메인 홈 배너",
   [HomeBannerTypeDTO.Strip]: "띠 홈 배너",
+  [HomeBannerTypeDTO.QuickAction]: "홈 quick action 카드",
 }
 
 // === Announcement ===

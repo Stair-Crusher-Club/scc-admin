@@ -58,6 +58,11 @@ export default function HomePage() {
     return showActiveOnly ? banners.filter((b) => isActiveNow(b.startAt, b.endAt)) : banners
   }, [showActiveOnly, allBanners])
 
+  const filteredQuickActionBanners = useMemo(() => {
+    const banners = allBanners.filter((b) => b.bannerType === HomeBannerTypeDTO.QuickAction)
+    return showActiveOnly ? banners.filter((b) => isActiveNow(b.startAt, b.endAt)) : banners
+  }, [showActiveOnly, allBanners])
+
   const filteredAnnouncements = useMemo(() => {
     return showActiveOnly ? announcements.filter((a) => isActiveNow(a.startAt, a.endAt)) : announcements
   }, [showActiveOnly, announcements])
@@ -115,6 +120,10 @@ export default function HomePage() {
       {/* 띠 배너 섹션 */}
       <h3 className="text-lg font-semibold mt-6 mb-2">띠 배너</h3>
       <BannerTable banners={filteredStripBanners} onDelete={handleDeleteBanner} />
+
+      {/* 홈 quick action 카드 섹션 */}
+      <h3 className="text-lg font-semibold mt-6 mb-2">홈 quick action 카드</h3>
+      <BannerTable banners={filteredQuickActionBanners} onDelete={handleDeleteBanner} />
 
       {/* 공지사항 섹션 */}
       <div className="flex items-center justify-between mt-6 mb-2">
